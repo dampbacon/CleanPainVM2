@@ -1,0 +1,87 @@
+﻿@page "/"
+@using CleanPainVM2.Adapters.Features.Dashboard
+@using Microsoft.AspNetCore.Components.Web
+@inject IDashboardViewModel ViewModel
+@implements IDisposable
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="container" style="max-width: 600px; margin-top: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3>Simple Dashboard AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</h3>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="text-input" class="form-label">Text Field</label>
+                <input id="text-input" type="text" class="form-control"
+                       @bind-value="ViewModel.Text"
+                       @bind-value:event="oninput" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewModel.Error))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @ViewModel.Error
+                </div>
+            }
+
+        </div>
+        <div class="card-footer text-end">
+            <button class="btn btn-secondary me-2" @onclick="@(() => ViewModel.LoadTextCommand.Execute(null))">
+                Add Text
+            </button>
+            <button class="btn btn-primary" @onclick="@(() => ViewModel.ValidateTextCommand.Execute(null))">
+                Validate
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (showModal)
+{
+    <div class="modal fade show" style="display: block;" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">Validation Failed</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>@ViewModel.Error</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool showModal = false;
+
+    protected override void OnInitialized()
+    {
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModel.Error) && !string.IsNullOrEmpty(ViewModel.Error))
+        {
+            showModal = true;
+        }
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+    }
+
+    public void Dispose()
+    {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+}
